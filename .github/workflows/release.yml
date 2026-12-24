@@ -5,7 +5,8 @@ on:
     tags: ['v*']
 
 permissions:
-  contents: write
+  contents: write # GitHub release
+  id-token: write # npm trusted publishing
 
 jobs:
   release:
@@ -16,6 +17,7 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 24
+          registry-url: https://registry.npmjs.org
       - name: Check that the tag matches package.json
         run: test "$GITHUB_REF_NAME" = "v$(node -p "require('./package.json').version")"
       - run: pnpm install --frozen-lockfile
@@ -23,6 +25,8 @@ jobs:
       - run: pnpm run type-check
       - run: pnpm run test
       - run: npm pack
+      - name: Stage on npm, the version has to be approved on npmjs.com
+        run: npx --yes npm@^11.15.0 stage publish ./cz-deploy-*.tgz
       - name: Create GitHub release
         run: gh release create "$GITHUB_REF_NAME" cz-deploy-*.tgz --verify-tag --generate-notes
         env:

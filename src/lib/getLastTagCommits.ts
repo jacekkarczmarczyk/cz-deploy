@@ -6,5 +6,5 @@ export default async function getLastTagCommits (): Promise<string[]> {
 
   if (tags.length < 2) return [];
 
-  return getCommits(tags[tags.length - 2], tags[tags.length - 1]);
+  return getCommits(tags[1], tags[0]);
 }

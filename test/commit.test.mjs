@@ -82,7 +82,7 @@ test('--chore overrides the chore name', { todo: 'described in README, ignored b
   assert.equal(lastSubject(repo), 'chore(build+release): v1.0.1');
 });
 
-test('fails without a tag when nothing is staged', { todo: 'git error is ignored and the previous commit gets tagged' }, t => {
+test('fails without a tag when nothing is staged', t => {
   const repo = createRepo(t);
 
   repo.git('tag', '-d', 'v1.0.0');

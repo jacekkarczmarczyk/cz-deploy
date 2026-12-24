@@ -14,7 +14,7 @@ const commands = {
 
 /**
  * Temporary repository with a local "origin", `master` (production) and `dev` (checked out) branches
- * and version 1.0.0 already released. Git config is local, because simple-git filters out GIT_* variables.
+ * and version 1.0.0 already released.
  */
 export function createRepo (t) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'cz-deploy-'));

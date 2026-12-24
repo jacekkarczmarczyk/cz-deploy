@@ -1,9 +1,7 @@
-import { simpleGit } from 'simple-git';
-
-const git = simpleGit('.');
+import git from './git.ts';
 
 export default async function getCommits (from: string, to: string): Promise<string[]> {
-  const { all } = await git.log(['--oneline', `${from}..${to}`]);
+  const log = await git('log', '--format=%s', `${from}..${to}`);
 
-  return all.length ? all[0].hash.split('\n').map(line => line.replace(/[^ ]+ /, '')) : [];
+  return log ? log.split('\n') : [];
 }

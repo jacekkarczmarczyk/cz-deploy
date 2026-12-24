@@ -1,11 +1,9 @@
-import { simpleGit } from 'simple-git';
-
-const git = simpleGit('.');
+import git from './git.ts';
 
 export default async function addTag (version: string): Promise<string> {
   const tag = `v${version}`;
 
-  await git.addTag(tag);
+  await git('tag', tag);
 
   return tag;
 }

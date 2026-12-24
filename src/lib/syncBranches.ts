@@ -1,6 +1,4 @@
-import { simpleGit } from 'simple-git';
-
-const git = simpleGit('.');
+import git from './git.ts';
 
 export default async function mergeBranches (
   developmentBranch: string,
@@ -8,15 +6,15 @@ export default async function mergeBranches (
   push = false,
   pushTags = false,
 ): Promise<void> {
-  await git.raw(['checkout', productionBranch]);
-  await git.raw(['merge', developmentBranch]);
+  await git('checkout', productionBranch);
+  await git('merge', '--no-edit', developmentBranch);
 
-  if (push) await git.raw(['push']);
+  if (push) await git('push');
 
-  await git.raw(['checkout', developmentBranch]);
-  await git.raw(['merge', productionBranch]);
+  await git('checkout', developmentBranch);
+  await git('merge', '--no-edit', productionBranch);
 
-  if (push) await git.raw(['push']);
+  if (push) await git('push');
 
-  if (pushTags) await git.raw(['push', '--tags']);
+  if (pushTags) await git('push', '--tags');
 }

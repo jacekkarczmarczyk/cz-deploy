@@ -1,9 +1,7 @@
-import { simpleGit } from 'simple-git';
-
-const git = simpleGit('.');
+import git from './git.ts';
 
 export default async function getTags (): Promise<string[]> {
-  const refs = await git.raw('for-each-ref --sort=creatordate --format \'%(refname)\' refs/tags'.split(' '));
+  const tags = await git('tag', '--list', '--sort=creatordate');
 
-  return refs.split('\n').filter(v => v).map(ref => ref.replace(/^'refs\/tags\/(.*)'$/, '$1'));
+  return tags ? tags.split('\n') : [];
 }

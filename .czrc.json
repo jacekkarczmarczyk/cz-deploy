@@ -1,5 +1,3 @@
 {
-  "developmentBranch": "dev",
-  "productionBranch": "master",
-  "chore": "release"
+  "productionBranch": "master"
 }

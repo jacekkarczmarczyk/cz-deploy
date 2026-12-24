@@ -10,7 +10,7 @@ import run from '../lib/run.ts';
 
 await run(async () => {
   const { chore, push } = await yargs(hideBin(process.argv)).argv as { chore?: string; push?: boolean };
-  const settings = await getSettings();
+  const settings = getSettings();
 
   await assertDevelopmentBranch(settings);
 

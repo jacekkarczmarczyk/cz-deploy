@@ -1,4 +1,4 @@
-import { cosmiconfigSync } from 'cosmiconfig';
+import fs from 'node:fs';
 
 export interface Settings {
   developmentBranch: string;
@@ -6,16 +6,28 @@ export interface Settings {
   choreName: string;
 }
 
+const configFile = '.czrc.json';
 const defaults: Settings = {
   developmentBranch: 'dev',
   productionBranch: 'main',
   choreName: 'release',
 };
 
-export default async function getSettings (): Promise<Settings> {
-  const explorerSync = cosmiconfigSync('cz');
-  const searchedFor = explorerSync.search();
-  const loaded = (searchedFor?.config ?? {}) as Partial<Settings>;
+/** Reads settings from .czrc.json in the current directory. */
+export default function getSettings (): Settings {
+  if (!fs.existsSync(configFile)) return defaults;
 
-  return Object.assign({}, defaults, loaded);
+  const loaded = JSON.parse(fs.readFileSync(configFile, 'utf-8')) as Record<string, unknown>;
+
+  for (const [key, value] of Object.entries(loaded)) {
+    if (!Object.hasOwn(defaults, key)) {
+      throw new Error(`Unknown setting "${key}" in ${configFile}, available settings: ${Object.keys(defaults).join(', ')}`);
+    }
+
+    if (typeof value !== 'string' || !value) {
+      throw new Error(`Setting "${key}" in ${configFile} must be a non-empty string`);
+    }
+  }
+
+  return { ...defaults, ...loaded };
 }

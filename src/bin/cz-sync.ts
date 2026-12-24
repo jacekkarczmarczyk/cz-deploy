@@ -10,7 +10,7 @@ import syncBranches from '../lib/syncBranches.ts';
 
 await run(async () => {
   const { push } = await yargs(hideBin(process.argv)).argv as { push?: boolean };
-  const settings = await getSettings();
+  const settings = getSettings();
   const tag = `v${readPackageJson().version}`;
 
   await syncBranches(settings, push, await hasTag(tag) ? tag : undefined);

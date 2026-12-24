@@ -143,7 +143,6 @@ export default defineConfig(
       'valid-typeof': ['error', { requireStringLiterals: true }],
       yoda: ['error', 'never'],
 
-      '@stylistic/array-bracket-spacing': ['error', 'never'],
       '@stylistic/arrow-spacing': ['error', { before: true, after: true }],
       '@stylistic/block-spacing': ['error', 'always'],
       '@stylistic/brace-style': ['error', '1tbs', { allowSingleLine: true }],
@@ -176,6 +175,7 @@ export default defineConfig(
       '@stylistic/key-spacing': ['error', { beforeColon: false, afterColon: true }],
       '@stylistic/keyword-spacing': ['error', { before: true, after: true }],
       '@stylistic/lines-between-class-members': ['error', 'always', { exceptAfterSingleLine: true }],
+      '@stylistic/list-style': 'error',
       '@stylistic/new-parens': 'error',
       '@stylistic/no-extra-parens': ['error', 'functions'],
       '@stylistic/no-floating-decimal': 'error',
@@ -193,9 +193,6 @@ export default defineConfig(
       '@stylistic/no-tabs': 'error',
       '@stylistic/no-trailing-spaces': 'error',
       '@stylistic/no-whitespace-before-property': 'error',
-      '@stylistic/object-curly-newline': ['error', { multiline: true, consistent: true }],
-      '@stylistic/object-curly-spacing': ['error', 'always'],
-      '@stylistic/object-property-newline': ['error', { allowAllPropertiesOnSameLine: true }],
       '@stylistic/operator-linebreak': ['error', 'after', {
         overrides: {
           '?': 'before',
@@ -293,7 +290,6 @@ export default defineConfig(
 
       '@stylistic/arrow-parens': ['error', 'as-needed'],
       '@stylistic/comma-dangle': ['error', 'always-multiline'],
-      '@stylistic/function-call-argument-newline': ['error', 'consistent'],
       '@stylistic/no-extra-semi': 'error',
       '@stylistic/one-var-declaration-per-line': ['error', 'always'],
       '@stylistic/padding-line-between-statements': [

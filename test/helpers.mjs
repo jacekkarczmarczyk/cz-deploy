@@ -3,14 +3,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 
-const bin = name => path.join(import.meta.dirname, '..', 'src', 'bin', `${name}.ts`);
-const commands = {
-  version: bin('cz-update-version'),
-  commit: bin('cz-commit'),
-  sync: bin('cz-sync'),
-  tag: bin('cz-add-tag'),
-  commits: bin('cz-last-tag-commits'),
-};
+const cli = path.join(import.meta.dirname, '..', 'src', 'cli.ts');
 
 /**
  * Temporary repository with a local "origin", `master` (production) and `dev` (checked out) branches
@@ -42,8 +35,8 @@ export function createRepo (t) {
       git('add', name);
       git('commit', '-m', message);
     },
-    run: (command, ...args) => {
-      const { status, stderr, stdout } = spawnSync(process.execPath, [commands[command], ...args], {
+    run: (...args) => {
+      const { status, stderr, stdout } = spawnSync(process.execPath, [cli, ...args], {
         cwd,
         encoding: 'utf-8',
       });

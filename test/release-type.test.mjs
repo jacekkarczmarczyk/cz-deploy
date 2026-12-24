@@ -1,7 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import getNewVersion from '../src/lib/getNewVersion.ts';
-import getReleaseType from '../src/lib/getReleaseType.ts';
+import { createPlan, getReleaseType } from '../src/plan.ts';
 
 const releaseTypes = [
   { commits: ['fix: a', 'chore: b'], expected: 'patch' },
@@ -24,11 +23,11 @@ for (const { commits, expected } of releaseTypes) {
 }
 
 test('resets lower version parts', () => {
-  assert.equal(getNewVersion('1.2.3', ['fix: a']), '1.2.4');
-  assert.equal(getNewVersion('1.2.3', ['feat: a']), '1.3.0');
-  assert.equal(getNewVersion('1.2.3', ['feat!: a']), '2.0.0');
+  assert.equal(createPlan('1.2.3', ['fix: a']).next, '1.2.4');
+  assert.equal(createPlan('1.2.3', ['feat: a']).next, '1.3.0');
+  assert.equal(createPlan('1.2.3', ['feat!: a']).next, '2.0.0');
 });
 
 test('throws on an invalid current version', () => {
-  assert.throws(() => getNewVersion('abc', ['fix: a']), /Invalid version/);
+  assert.throws(() => createPlan('abc', ['fix: a']), /Invalid version/);
 });

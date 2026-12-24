@@ -1,4 +1,4 @@
-import type { Settings } from './getSettings.ts';
+import type { Settings } from './settings.ts';
 import git from './git.ts';
 
 export async function assertDevelopmentBranch ({ developmentBranch }: Settings): Promise<void> {

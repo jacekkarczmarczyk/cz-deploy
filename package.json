@@ -4,15 +4,11 @@
   "description": "Bunch of opinionated tools for releasing packages workflow",
   "type": "module",
   "exports": {
-    "./lib/*.mjs": "./dist/lib/*.js",
+    ".": "./dist/index.js",
     "./package.json": "./package.json"
   },
   "bin": {
-    "cz-add-tag": "dist/bin/cz-add-tag.js",
-    "cz-commit": "dist/bin/cz-commit.js",
-    "cz-last-tags-commits": "dist/bin/cz-last-tag-commits.js",
-    "cz-sync": "dist/bin/cz-sync.js",
-    "cz-update-version": "dist/bin/cz-update-version.js"
+    "cz-deploy": "dist/cli.js"
   },
   "files": [
     "dist"
@@ -28,7 +24,7 @@
     "test": "node --test \"test/**/*.test.mjs\"",
     "type-check": "tsc",
     "prepack": "pnpm run build",
-    "release": "git reset && git diff --name-status --exit-code HEAD && git checkout dev && pnpm lint && node src/bin/cz-update-version.ts && git add . && node src/bin/cz-commit.ts && node src/bin/cz-sync.ts --push"
+    "release": "git reset && git diff --name-status --exit-code HEAD && git checkout dev && pnpm lint && node src/cli.ts version && git add . && node src/cli.ts commit --push"
   },
   "repository": {
     "type": "git",
@@ -51,14 +47,12 @@
   },
   "homepage": "https://github.com/jacekkarczmarczyk/cz-deploy#readme",
   "dependencies": {
-    "semver": "^7.8.6",
-    "yargs": "^17.7.2"
+    "semver": "^7.8.6"
   },
   "devDependencies": {
     "@stylistic/eslint-plugin": "^6.1.0",
     "@types/node": "^22.0.0",
     "@types/semver": "^7.7.0",
-    "@types/yargs": "^17.0.0",
     "@typescript/native": "npm:typescript@^7.1.2",
     "eslint": "^10.17.0",
     "eslint-plugin-import-x": "^4.20.4",

@@ -2,14 +2,17 @@
 
 import yargs from 'yargs';
 import { hideBin } from 'yargs/helpers';
+import { hasTag } from '../lib/addTag.ts';
 import getSettings from '../lib/getSettings.ts';
-import mergeBranches from '../lib/syncBranches.ts';
+import { readPackageJson } from '../lib/packageJson.ts';
 import run from '../lib/run.ts';
+import syncBranches from '../lib/syncBranches.ts';
 
 await run(async () => {
-  const { push, pushTags } = await yargs(hideBin(process.argv)).argv as { push?: boolean; pushTags?: boolean };
+  const { push } = await yargs(hideBin(process.argv)).argv as { push?: boolean };
   const settings = await getSettings();
+  const tag = `v${readPackageJson().version}`;
 
-  await mergeBranches(settings.developmentBranch, settings.productionBranch, push, pushTags);
+  await syncBranches(settings, push, await hasTag(tag) ? tag : undefined);
   console.log(`[cz-deploy] Synced${push ? ' and pushed ' : ' '}${settings.developmentBranch} (development) and ${settings.productionBranch} (production) branches`);
 });

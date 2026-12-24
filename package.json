@@ -28,7 +28,7 @@
     "test": "node --test \"test/**/*.test.mjs\"",
     "type-check": "tsc",
     "prepack": "pnpm run build",
-    "release": "git reset && git diff --name-status --exit-code HEAD && git checkout dev && pnpm lint && node src/bin/cz-update-version.ts && git add . && node src/bin/cz-commit.ts && node src/bin/cz-sync.ts --push --push-tags"
+    "release": "git reset && git diff --name-status --exit-code HEAD && git checkout dev && pnpm lint && node src/bin/cz-update-version.ts && git add . && node src/bin/cz-commit.ts && node src/bin/cz-sync.ts --push"
   },
   "repository": {
     "type": "git",

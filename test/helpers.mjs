@@ -88,4 +88,17 @@ export function pushForeignCommitToMaster (repo) {
   const commit = repo.git('commit-tree', tree, '-p', 'master', '-m', 'fix: from another computer');
 
   repo.git('push', '--quiet', repo.git('remote', 'get-url', 'origin'), `${commit}:refs/heads/master`);
+
+  return commit;
+}
+
+/** Makes origin reject updates of the given ref, returns a function that restores the default behavior. */
+export function rejectPushes (repo, ref) {
+  const hooks = path.join(repo.git('remote', 'get-url', 'origin'), 'hooks');
+  const hook = path.join(hooks, 'update');
+
+  fs.mkdirSync(hooks, { recursive: true });
+  fs.writeFileSync(hook, `#!/bin/sh\n[ "$1" != "${ref}" ]\n`, { mode: 0o755 });
+
+  return () => { fs.rmSync(hook); };
 }

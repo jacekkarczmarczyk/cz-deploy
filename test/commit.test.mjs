@@ -46,9 +46,22 @@ test('fails when there are unstaged changes', t => {
   assert.equal(repo.git('rev-parse', 'HEAD'), head);
 });
 
-test('--push --push-tags pushes both branches and the tag', t => {
+test('fails without a commit when the tag already exists', t => {
   const repo = createRepoWithStagedVersion(t);
-  const { status } = repo.run('commit', '--push', '--push-tags');
+  const head = repo.git('rev-parse', 'HEAD');
+
+  repo.git('tag', 'v1.0.1');
+
+  const { status, stderr } = repo.run('commit');
+
+  assert.equal(status, 1);
+  assert.match(stderr, /already exists/);
+  assert.equal(repo.git('rev-parse', 'HEAD'), head);
+});
+
+test('--push pushes both branches and the tag', t => {
+  const repo = createRepoWithStagedVersion(t);
+  const { status } = repo.run('commit', '--push');
   const head = repo.git('rev-parse', 'dev');
 
   assert.equal(status, 0);
@@ -74,7 +87,7 @@ test('tag: fails when the tag already exists', t => {
   assert.match(stderr, /already exists/);
 });
 
-test('--chore overrides the chore name', { todo: 'described in README, ignored by the code' }, t => {
+test('--chore overrides the chore name', t => {
   const repo = createRepoWithStagedVersion(t);
 
   repo.run('commit', '--chore=build+release');
@@ -91,7 +104,7 @@ test('fails without a tag when nothing is staged', t => {
   assert.equal(repo.git('tag'), '');
 });
 
-test('fails on a branch other than dev', { todo: 'current branch is not checked' }, t => {
+test('fails on a branch other than dev', t => {
   const repo = createRepoWithStagedVersion(t);
 
   repo.git('checkout', '--quiet', '-b', 'feature');

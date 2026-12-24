@@ -41,8 +41,8 @@
   "homepage": "https://github.com/jacekkarczmarczyk/cz-deploy#readme",
   "dependencies": {
     "cosmiconfig": "^8.3.6",
-    "semver": "^7.5.4",
-    "simple-git": "^3.20.0",
+    "semver": "^7.8.6",
+    "simple-git": "^4.3.0",
     "yargs": "^17.7.2"
   },
   "devDependencies": {

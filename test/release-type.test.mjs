@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import getNewVersion from '../lib/getNewVersion.mjs';
-import getReleaseType from '../lib/getReleaseType.mjs';
+import getNewVersion from '../src/lib/getNewVersion.ts';
+import getReleaseType from '../src/lib/getReleaseType.ts';
 
 const releaseTypes = [
   { commits: ['fix: a', 'chore: b'], expected: 'patch' },

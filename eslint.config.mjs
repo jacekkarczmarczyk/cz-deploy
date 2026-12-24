@@ -6,13 +6,19 @@ import promise from 'eslint-plugin-promise';
 import sonarjs from 'eslint-plugin-sonarjs';
 import sortDestructureKeys from 'eslint-plugin-sort-destructure-keys';
 import stylistic from '@stylistic/eslint-plugin';
+import tseslint from 'typescript-eslint';
 import unusedImports from 'eslint-plugin-unused-imports';
 
-// Rules of the former eslint-config-jkarczm (ESLint 8, .eslintrc) ported to the flat config
+// Rules of the former eslint-config-jkarczm (ESLint 8, .eslintrc) ported to the flat config.
+// typescript-eslint does not support TypeScript 7 yet, so `typescript` in package.json is the 6.0
+// compatibility package (used only here) and `tsc` comes from @typescript/native.
+
+const tsFiles = ['**/*.ts'];
 
 export default defineConfig(
+  { ignores: ['dist'] },
   {
-    files: ['**/*.{js,mjs,cjs}'],
+    files: ['**/*.{js,mjs,cjs,ts}'],
     languageOptions: {
       ecmaVersion: 'latest',
       sourceType: 'module',
@@ -328,6 +334,86 @@ export default defineConfig(
           ignoreRestSiblings: true,
         },
       ],
+    },
+  },
+  {
+    files: tsFiles,
+    extends: [tseslint.configs.recommended],
+    languageOptions: {
+      parserOptions: {
+        projectService: true,
+        tsconfigRootDir: import.meta.dirname,
+      },
+    },
+    rules: {
+      camelcase: 'off',
+      'dot-notation': 'off',
+      'no-redeclare': 'off',
+      'no-throw-literal': 'off',
+      'no-undef': 'off',
+      'no-unused-expressions': 'off',
+      'no-use-before-define': 'off',
+
+      '@stylistic/member-delimiter-style': ['error', {
+        multiline: { delimiter: 'semi' },
+        singleline: { delimiter: 'semi' },
+      }],
+      '@stylistic/type-annotation-spacing': 'error',
+
+      // duplicates unused-imports/no-unused-vars
+      '@typescript-eslint/no-unused-vars': 'off',
+      '@typescript-eslint/adjacent-overload-signatures': 'error',
+      '@typescript-eslint/await-thenable': 'error',
+      '@typescript-eslint/class-literal-property-style': ['error', 'fields'],
+      '@typescript-eslint/consistent-generic-constructors': ['error', 'constructor'],
+      '@typescript-eslint/consistent-type-assertions': ['error', {
+        assertionStyle: 'as',
+        objectLiteralTypeAssertions: 'never',
+      }],
+      '@typescript-eslint/consistent-type-definitions': ['error', 'interface'],
+      '@typescript-eslint/consistent-type-exports': ['error', { fixMixedExportsWithInlineTypeSpecifier: true }],
+      '@typescript-eslint/consistent-type-imports': ['error', {
+        prefer: 'type-imports',
+        fixStyle: 'separate-type-imports',
+      }],
+      '@typescript-eslint/dot-notation': ['error', { allowKeywords: true }],
+      '@typescript-eslint/member-ordering': 'error',
+      '@typescript-eslint/method-signature-style': 'error',
+      '@typescript-eslint/no-confusing-void-expression': ['error', { ignoreArrowShorthand: false, ignoreVoidOperator: false }],
+      '@typescript-eslint/no-empty-function': 'error',
+      '@typescript-eslint/no-extraneous-class': 'error',
+      '@typescript-eslint/no-floating-promises': 'error',
+      '@typescript-eslint/no-for-in-array': 'error',
+      '@typescript-eslint/no-implied-eval': 'error',
+      '@typescript-eslint/no-inferrable-types': 'error',
+      '@typescript-eslint/no-invalid-void-type': 'error',
+      '@typescript-eslint/no-misused-promises': 'error',
+      '@typescript-eslint/no-redeclare': ['error', { builtinGlobals: false }],
+      '@typescript-eslint/no-unnecessary-boolean-literal-compare': 'error',
+      '@typescript-eslint/no-unnecessary-condition': 'error',
+      '@typescript-eslint/no-unsafe-argument': 'error',
+      '@typescript-eslint/no-unused-expressions': ['error', {
+        allowShortCircuit: true,
+        allowTernary: true,
+        allowTaggedTemplates: true,
+      }],
+      '@typescript-eslint/no-use-before-define': ['error', {
+        functions: false,
+        classes: false,
+        enums: false,
+        variables: false,
+        typedefs: false,
+      }],
+      '@typescript-eslint/no-useless-constructor': 'error',
+      '@typescript-eslint/only-throw-error': 'error',
+      '@typescript-eslint/prefer-includes': 'error',
+      '@typescript-eslint/prefer-optional-chain': 'error',
+      '@typescript-eslint/prefer-readonly': 'error',
+      '@typescript-eslint/prefer-reduce-type-parameter': 'error',
+      '@typescript-eslint/require-array-sort-compare': ['error', { ignoreStringArrays: true }],
+      '@typescript-eslint/restrict-plus-operands': ['error', { skipCompoundAssignments: false }],
+      '@typescript-eslint/restrict-template-expressions': ['error', { allowNumber: true }],
+      '@typescript-eslint/switch-exhaustiveness-check': ['error', { considerDefaultExhaustiveForUnions: true }],
     },
   },
 );

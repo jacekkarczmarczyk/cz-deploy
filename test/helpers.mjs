@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 
-const bin = name => path.join(import.meta.dirname, '..', 'bin', `${name}.mjs`);
+const bin = name => path.join(import.meta.dirname, '..', 'src', 'bin', `${name}.ts`);
 const commands = {
   version: bin('cz-update-version'),
   commit: bin('cz-commit'),

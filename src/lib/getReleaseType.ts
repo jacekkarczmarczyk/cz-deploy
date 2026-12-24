@@ -1,4 +1,6 @@
-export default function getReleaseType (commits) {
+export type ReleaseType = 'major' | 'minor' | 'patch';
+
+export default function getReleaseType (commits: string[]): ReleaseType {
   let major = false;
   let minor = false;
 

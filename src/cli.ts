@@ -3,36 +3,37 @@
 import { parseArgs } from 'node:util';
 import { addTag, commit } from './commit.ts';
 import { getCommits, getLastReleaseCommits, hasTag } from './history.ts';
+import log, { logPlan } from './log.ts';
+import { planRelease } from './plan.ts';
 import { readPackageJson, writePackageJson } from './packageJson.ts';
 import getSettings from './settings.ts';
+import release, { finishRelease } from './release.ts';
 import syncBranches, { assertDevelopmentBranch } from './sync.ts';
-import type { ReleasePlan } from './plan.ts';
-import type { Settings } from './settings.ts';
-import { planRelease } from './plan.ts';
 
 const usage = `Usage: cz-deploy <command>
 
-  version [--dry-run]              update version in package.json
-  commit [--chore=NAME] [--push]   commit staged changes and add the version tag
-  sync [--push]                    synchronize development and production branches
-  tag                              add the version tag
-  commits [--last-release]         print unreleased commits`;
-const log = (message: string): void => { console.log(`[cz-deploy] ${message}`); };
+  release [--chore=NAME] [--push] [--dry-run]   update version, build, commit, tag and synchronize branches
+
+  version [--dry-run]                           update version in package.json
+  commit [--chore=NAME] [--push]                commit staged changes and add the version tag
+  sync [--push]                                 synchronize development and production branches
+  tag                                           add the version tag
+  commits [--last-release]                      print unreleased commits`;
+const flag = { type: 'boolean', default: false } as const;
 const currentTag = (): string => `v${readPackageJson().version}`;
-
-function logPlan ({ commits, previous }: ReleasePlan): void {
-  log(`${commits.length} commit(s) since v${previous}:`);
-  commits.forEach(subject => { log(`COMMIT ${subject}`); });
-}
-
-async function sync (settings: Settings, push: boolean, tag?: string): Promise<void> {
-  await syncBranches(settings, push, tag);
-  log(`Synced${push ? ' and pushed' : ''} ${settings.developmentBranch} (development) and ${settings.productionBranch} (production) branches`);
-}
-
 const commands: Record<string, (args: string[]) => Promise<void>> = {
+  async release (args) {
+    const { values } = parseArgs({ args, options: { chore: { type: 'string' }, push: flag, 'dry-run': flag } });
+    const settings = getSettings();
+
+    await release(
+      { ...settings, choreName: values.chore ?? settings.choreName },
+      { push: values.push, dryRun: values['dry-run'] },
+    );
+  },
+
   async version (args) {
-    const { values } = parseArgs({ args, options: { 'dry-run': { type: 'boolean', default: false } } });
+    const { values } = parseArgs({ args, options: { 'dry-run': flag } });
     const plan = await planRelease();
 
     logPlan(plan);
@@ -46,10 +47,7 @@ const commands: Record<string, (args: string[]) => Promise<void>> = {
   },
 
   async commit (args) {
-    const { values } = parseArgs({
-      args,
-      options: { chore: { type: 'string' }, push: { type: 'boolean', default: false } },
-    });
+    const { values } = parseArgs({ args, options: { chore: { type: 'string' }, push: flag } });
     const settings = getSettings();
     const tag = currentTag();
 
@@ -59,14 +57,14 @@ const commands: Record<string, (args: string[]) => Promise<void>> = {
 
     log(`Committed "${message}", added tag "${tag}".`);
 
-    if (values.push) await sync(settings, true, tag);
+    if (values.push) await finishRelease(settings, true, tag);
   },
 
   async sync (args) {
-    const { values } = parseArgs({ args, options: { push: { type: 'boolean', default: false } } });
+    const { values } = parseArgs({ args, options: { push: flag } });
     const tag = currentTag();
 
-    await sync(getSettings(), values.push, await hasTag(tag) ? tag : undefined);
+    await syncBranches(getSettings(), values.push, await hasTag(tag) ? tag : undefined);
   },
 
   async tag (args) {
@@ -79,7 +77,7 @@ const commands: Record<string, (args: string[]) => Promise<void>> = {
   },
 
   async commits (args) {
-    const { values } = parseArgs({ args, options: { 'last-release': { type: 'boolean', default: false } } });
+    const { values } = parseArgs({ args, options: { 'last-release': flag } });
     const commits = values['last-release'] ? await getLastReleaseCommits() : await getCommits();
 
     if (commits.length) console.log(commits.join('\n'));

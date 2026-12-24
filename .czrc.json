@@ -1,3 +1,4 @@
 {
-  "productionBranch": "master"
+  "productionBranch": "master",
+  "build": "pnpm run lint && pnpm run type-check && pnpm run test"
 }

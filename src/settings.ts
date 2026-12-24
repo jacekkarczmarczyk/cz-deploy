@@ -4,6 +4,8 @@ export interface Settings {
   developmentBranch: string;
   productionBranch: string;
   choreName: string;
+  /** shell command run by `release` between updating the version and committing */
+  build?: string;
 }
 
 const configFile = '.czrc.json';
@@ -12,6 +14,7 @@ const defaults: Settings = {
   productionBranch: 'main',
   choreName: 'release',
 };
+const names = [...Object.keys(defaults), 'build'];
 
 /** Reads settings from .czrc.json in the current directory. */
 export default function getSettings (): Settings {
@@ -20,8 +23,8 @@ export default function getSettings (): Settings {
   const loaded = JSON.parse(fs.readFileSync(configFile, 'utf-8')) as Record<string, unknown>;
 
   for (const [key, value] of Object.entries(loaded)) {
-    if (!Object.hasOwn(defaults, key)) {
-      throw new Error(`Unknown setting "${key}" in ${configFile}, available settings: ${Object.keys(defaults).join(', ')}`);
+    if (!names.includes(key)) {
+      throw new Error(`Unknown setting "${key}" in ${configFile}, available settings: ${names.join(', ')}`);
     }
 
     if (typeof value !== 'string' || !value) {

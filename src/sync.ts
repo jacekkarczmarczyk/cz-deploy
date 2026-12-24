@@ -1,5 +1,6 @@
 import type { Settings } from './settings.ts';
 import git from './git.ts';
+import log from './log.ts';
 
 export async function assertDevelopmentBranch ({ developmentBranch }: Settings): Promise<void> {
   const branch = await git('branch', '--show-current');
@@ -57,4 +58,6 @@ export default async function syncBranches (settings: Settings, push = false, ta
   if (push) {
     await git('push', '--atomic', 'origin', developmentBranch, productionBranch, ...tag === undefined ? [] : [`refs/tags/${tag}`]);
   }
+
+  log(`Synced${push ? ' and pushed' : ''} ${developmentBranch} (development) and ${productionBranch} (production) branches`);
 }

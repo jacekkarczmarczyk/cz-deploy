@@ -24,7 +24,7 @@
     "test": "node --test \"test/**/*.test.mjs\"",
     "type-check": "tsc",
     "prepack": "pnpm run build",
-    "release": "git reset && git diff --name-status --exit-code HEAD && git checkout dev && pnpm lint && node src/cli.ts version && git add . && node src/cli.ts commit --push"
+    "release": "node src/cli.ts release --push"
   },
   "repository": {
     "type": "git",

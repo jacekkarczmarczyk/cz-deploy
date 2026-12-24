@@ -14,8 +14,8 @@
     "lib": "lib"
   },
   "scripts": {
-    "lint": "eslint . --ext .js,.mjs --ignore-path .gitignore",
-    "lint:fix": "eslint . --ext .js,.mjs --ignore-path .gitignore --fix",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
     "test": "node --test \"test/**/*.test.mjs\"",
     "release": "git reset && git diff --name-status --exit-code HEAD && git checkout dev && pnpm lint && node bin/cz-update-version.mjs && git add . && node bin/cz-commit.mjs && node bin/cz-sync.mjs --push --push-tags"
   },
@@ -46,9 +46,15 @@
     "yargs": "^17.7.2"
   },
   "devDependencies": {
-    "conventional-changelog": "^5.1.0",
-    "eslint": "^8.51.0",
-    "eslint-config-jkarczm": "^9.0.2",
+    "@stylistic/eslint-plugin": "^6.1.0",
+    "eslint": "^10.17.0",
+    "eslint-plugin-import-x": "^4.20.4",
+    "eslint-plugin-n": "^18.6.0",
+    "eslint-plugin-promise": "^7.3.0",
+    "eslint-plugin-sonarjs": "^4.2.3",
+    "eslint-plugin-sort-destructure-keys": "^3.0.0",
+    "eslint-plugin-unused-imports": "^4.4.1",
+    "globals": "^17.15.0",
     "typescript": "^5.2.2"
   }
 }

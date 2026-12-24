@@ -1,17 +1,9 @@
 export type ReleaseType = 'major' | 'minor' | 'patch';
 
 export default function getReleaseType (commits: string[]): ReleaseType {
-  let major = false;
-  let minor = false;
+  if (commits.some(commit => /^(breaking\b|\w+(\([^)]*\))?!:)/.test(commit))) return 'major';
 
-  for (const line of commits) {
-    if (line.match(/^(feat|fix|chore|refactor)!/)) major = true;
-    if (line.match(/^feat/)) minor = true;
-  }
-
-  if (major) return 'major';
-
-  if (minor) return 'minor';
+  if (commits.some(commit => /^feat\b/.test(commit))) return 'minor';
 
   return 'patch';
 }

@@ -10,17 +10,16 @@ const releaseTypes = [
   { commits: ['feat: a', 'fix!: b'], expected: 'major' },
   { commits: ['refactor!: a'], expected: 'major' },
   { commits: ['fix: feat in the subject'], expected: 'patch' },
+  { commits: ['feat(api)!: a'], expected: 'major' },
+  { commits: ['fix(api)!: a'], expected: 'major' },
+  { commits: ['perf!: a'], expected: 'major' },
+  { commits: ['breaking: a'], expected: 'major' },
+  { commits: ['fix: wow!: a'], expected: 'patch' },
 ];
 
 for (const { commits, expected } of releaseTypes) {
   test(`${commits.join(', ')} → ${expected}`, () => {
     assert.equal(getReleaseType(commits), expected);
-  });
-}
-
-for (const commit of ['feat(api)!: a', 'fix(api)!: a', 'perf!: a', 'breaking: a']) {
-  test(`${commit} → major`, { todo: 'only feat|fix|chore|refactor without a scope are recognized' }, () => {
-    assert.equal(getReleaseType([commit]), 'major');
   });
 }
 

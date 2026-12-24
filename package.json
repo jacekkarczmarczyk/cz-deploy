@@ -1,6 +1,6 @@
 {
   "name": "cz-deploy",
-  "version": "4.0.0",
+  "version": "4.0.1",
   "description": "Bunch of opinionated tools for releasing packages workflow",
   "type": "module",
   "exports": {

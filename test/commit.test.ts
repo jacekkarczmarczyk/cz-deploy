@@ -1,8 +1,10 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { createRepo } from './helpers.mjs';
+import { createRepo } from './helpers.ts';
+import type { TestContext } from 'node:test';
+import type { Repo } from './helpers.ts';
 
-function createRepoWithStagedVersion (t) {
+function createRepoWithStagedVersion (t: TestContext): Repo {
   const repo = createRepo(t);
 
   repo.commit('fix: a');
@@ -12,7 +14,7 @@ function createRepoWithStagedVersion (t) {
   return repo;
 }
 
-const lastSubject = repo => repo.git('log', '-1', '--format=%s');
+const lastSubject = (repo: Repo): string => repo.git('log', '-1', '--format=%s');
 
 test('creates a tagged release commit', t => {
   const repo = createRepoWithStagedVersion(t);

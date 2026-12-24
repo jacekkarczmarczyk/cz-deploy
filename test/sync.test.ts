@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { createRepo, pushForeignCommitToMaster, rejectPushes } from './helpers.mjs';
+import { createRepo, pushForeignCommitToMaster, rejectPushes } from './helpers.ts';
 
 test('merges branches only locally by default and stays on dev', t => {
   const repo = createRepo(t);

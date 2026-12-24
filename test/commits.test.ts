@@ -1,8 +1,10 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { createRepo } from './helpers.mjs';
+import { createRepo } from './helpers.ts';
+import type { TestContext } from 'node:test';
+import type { Repo } from './helpers.ts';
 
-function createRepoWithTwoReleases (t) {
+function createRepoWithTwoReleases (t: TestContext): Repo {
   const repo = createRepo(t);
 
   repo.commit('fix: a');

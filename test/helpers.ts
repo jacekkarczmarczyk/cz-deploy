@@ -2,6 +2,21 @@ import { execFileSync, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import type { TestContext } from 'node:test';
+
+export interface Repo {
+  git: (...args: string[]) => string;
+  remote: (...args: string[]) => string;
+  branch: () => string;
+  write: (name: string, content: string) => void;
+  read: (name: string) => string;
+  configure: (config?: Record<string, unknown>) => void;
+  version: () => string;
+  setVersion: (version: string) => void;
+  commit: (message: string) => void;
+  commitFile: (name: string, content: string, message: string) => void;
+  run: (...args: string[]) => { status: number | null; stderr: string; stdout: string };
+}
 
 const cli = path.join(import.meta.dirname, '..', 'src', 'cli.ts');
 
@@ -9,27 +24,26 @@ const cli = path.join(import.meta.dirname, '..', 'src', 'cli.ts');
  * Temporary repository with a local "origin", `master` (production) and `dev` (checked out) branches
  * and version 1.0.0 already released.
  */
-export function createRepo (t) {
+export function createRepo (t: TestContext): Repo {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'cz-deploy-'));
   const origin = path.join(root, 'origin.git');
   const cwd = path.join(root, 'work');
-  const git = (...args) => execFileSync('git', args, { cwd, encoding: 'utf-8', stdio: 'pipe' }).trim();
-  const file = name => path.join(cwd, name);
-  const repo = {
-    cwd,
+  const git = (...args: string[]): string => execFileSync('git', args, { cwd, encoding: 'utf-8', stdio: 'pipe' }).trim();
+  const file = (name: string): string => path.join(cwd, name);
+  const repo: Repo = {
     git,
     remote: (...args) => git('-C', origin, ...args),
     branch: () => git('branch', '--show-current'),
-    write: (name, content) => fs.writeFileSync(file(name), content),
+    write: (name, content) => { fs.writeFileSync(file(name), content); },
     read: name => fs.readFileSync(file(name), 'utf-8'),
-    configure: config => repo.write('.czrc.json', JSON.stringify({
-      developmentBranch: 'dev',
-      productionBranch: 'master',
-      ...config,
-    })),
-    version: () => JSON.parse(repo.read('package.json')).version,
-    setVersion: version => repo.write('package.json', JSON.stringify({ name: 'fixture', version }, null, 2) + '\n'),
-    commit: message => git('commit', '--allow-empty', '-m', message),
+    configure: config => {
+      repo.write('.czrc.json', JSON.stringify({ developmentBranch: 'dev', productionBranch: 'master', ...config }));
+    },
+    version: () => (JSON.parse(repo.read('package.json')) as { version: string }).version,
+    setVersion: version => {
+      repo.write('package.json', JSON.stringify({ name: 'fixture', version }, null, 2) + '\n');
+    },
+    commit: message => { git('commit', '--allow-empty', '-m', message); },
     commitFile: (name, content, message) => {
       repo.write(name, content);
       git('add', name);
@@ -45,7 +59,7 @@ export function createRepo (t) {
     },
   };
 
-  t.after(() => fs.rmSync(root, { recursive: true, force: true, maxRetries: 5 }));
+  t.after(() => { fs.rmSync(root, { recursive: true, force: true, maxRetries: 5 }); });
 
   execFileSync('git', ['init', '--quiet', '--bare', '-b', 'master', origin]);
   execFileSync('git', ['init', '--quiet', '-b', 'master', cwd]);
@@ -76,7 +90,7 @@ export function createRepo (t) {
 }
 
 /** Pushes a commit to origin/master that the local repository does not have. */
-export function pushForeignCommitToMaster (repo) {
+export function pushForeignCommitToMaster (repo: Repo): string {
   const tree = repo.git('rev-parse', 'master^{tree}');
   const commit = repo.git('commit-tree', tree, '-p', 'master', '-m', 'fix: from another computer');
 
@@ -86,7 +100,7 @@ export function pushForeignCommitToMaster (repo) {
 }
 
 /** Makes origin reject updates of the given ref, returns a function that restores the default behavior. */
-export function rejectPushes (repo, ref) {
+export function rejectPushes (repo: Repo, ref: string): () => void {
   const hooks = path.join(repo.git('remote', 'get-url', 'origin'), 'hooks');
   const hook = path.join(hooks, 'update');
 

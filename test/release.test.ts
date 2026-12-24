@@ -1,16 +1,17 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { createRepo, pushForeignCommitToMaster, rejectPushes } from './helpers.mjs';
+import { createRepo, pushForeignCommitToMaster, rejectPushes } from './helpers.ts';
+import type { Repo } from './helpers.ts';
 
-const node = script => `"${process.execPath}" -e "${script}"`;
+const node = (script: string): string => `"${process.execPath}" -e "${script}"`;
 
-function configure (repo, config) {
+function configure (repo: Repo, config: Record<string, string>): void {
   repo.configure(config);
   repo.git('add', '.');
   repo.git('commit', '-m', 'chore: config');
 }
 
-function assertUntouched (repo, head) {
+function assertUntouched (repo: Repo, head: string): void {
   assert.equal(repo.version(), '1.0.0');
   assert.equal(repo.git('rev-parse', 'HEAD'), head);
   assert.equal(repo.git('tag'), 'v1.0.0');

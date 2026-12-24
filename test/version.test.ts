@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { createRepo } from './helpers.mjs';
+import { createRepo } from './helpers.ts';
 
 test('bumps the version based on unreleased commits', t => {
   const repo = createRepo(t);

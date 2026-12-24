@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { createRepo } from './helpers.mjs';
+import { createRepo } from './helpers.ts';
 
 test('uses dev and main branches without a config file', t => {
   const repo = createRepo(t);

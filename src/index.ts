@@ -1,5 +1,10 @@
 export { getCommits, getLastReleaseCommits } from './history.ts';
 export { default as getSettings } from './settings.ts';
 export { planRelease } from './plan.ts';
-export type { ReleasePlan, ReleaseType } from './plan.ts';
+export { prepareRelease } from './release.ts';
+export { default as syncBranches } from './sync.ts';
+export type { CommitsOptions } from './history.ts';
+export type { PlanOptions, ReleasePlan, ReleaseType } from './plan.ts';
+export type { PrepareOptions } from './release.ts';
 export type { Settings } from './settings.ts';
+export type { SyncOptions } from './sync.ts';

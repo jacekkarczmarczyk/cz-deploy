@@ -2,10 +2,10 @@
 
 import { parseArgs } from 'node:util';
 import { addTag, commit } from './commit.ts';
-import { getCommits, getLastReleaseCommits, hasTag } from './history.ts';
+import { getCommits, getLastReleaseCommits } from './history.ts';
 import log, { logPlan } from './log.ts';
 import { planRelease } from './plan.ts';
-import { readPackageJson, writePackageJson } from './packageJson.ts';
+import { currentTag, readPackageJson, writePackageJson } from './packageJson.ts';
 import getSettings from './settings.ts';
 import release, { finishRelease } from './release.ts';
 import syncBranches, { assertDevelopmentBranch } from './sync.ts';
@@ -16,11 +16,10 @@ const usage = `Usage: cz-deploy <command>
 
   version [--dry-run]                           update version in package.json
   commit [--chore=NAME] [--push]                commit staged changes and add the version tag
-  sync [--push]                                 synchronize development and production branches
+  sync [--push [--tag=NAME]...]                 synchronize development and production branches
   tag                                           add the version tag
   commits [--last-release]                      print unreleased commits`;
 const flag = { type: 'boolean', default: false } as const;
-const currentTag = (): string => `v${readPackageJson().version}`;
 const commands: Record<string, (args: string[]) => Promise<void>> = {
   async release (args) {
     const { values } = parseArgs({ args, options: { chore: { type: 'string' }, push: flag, 'dry-run': flag } });
@@ -61,10 +60,9 @@ const commands: Record<string, (args: string[]) => Promise<void>> = {
   },
 
   async sync (args) {
-    const { values } = parseArgs({ args, options: { push: flag } });
-    const tag = currentTag();
+    const { values } = parseArgs({ args, options: { push: flag, tag: { type: 'string', multiple: true } } });
 
-    await syncBranches(getSettings(), values.push, await hasTag(tag) ? tag : undefined);
+    await syncBranches({ push: values.push, tags: values.tag });
   },
 
   async tag (args) {

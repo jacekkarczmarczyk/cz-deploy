@@ -2,6 +2,7 @@ import { execFileSync, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { pathToFileURL } from 'node:url';
 import type { TestContext } from 'node:test';
 
 export interface Repo {
@@ -15,10 +16,19 @@ export interface Repo {
   setVersion: (version: string) => void;
   commit: (message: string) => void;
   commitFile: (name: string, content: string, message: string) => void;
-  run: (...args: string[]) => { status: number | null; stderr: string; stdout: string };
+  run: (...args: string[]) => Result;
+  /** calls a function exported from the package in the repository, its result is the last line of stdout */
+  call: (name: string, options?: Record<string, unknown>) => Result;
+}
+
+interface Result {
+  status: number | null;
+  stderr: string;
+  stdout: string;
 }
 
 const cli = path.join(import.meta.dirname, '..', 'src', 'cli.ts');
+const index = pathToFileURL(path.join(import.meta.dirname, '..', 'src', 'index.ts')).href;
 
 /**
  * Temporary repository with a local "origin", `master` (production) and `dev` (checked out) branches
@@ -30,6 +40,11 @@ export function createRepo (t: TestContext): Repo {
   const cwd = path.join(root, 'work');
   const git = (...args: string[]): string => execFileSync('git', args, { cwd, encoding: 'utf-8', stdio: 'pipe' }).trim();
   const file = (name: string): string => path.join(cwd, name);
+  const node = (...args: string[]): Result => {
+    const { status, stderr, stdout } = spawnSync(process.execPath, args, { cwd, encoding: 'utf-8' });
+
+    return { status, stderr, stdout };
+  };
   const repo: Repo = {
     git,
     remote: (...args) => git('-C', origin, ...args),
@@ -49,14 +64,12 @@ export function createRepo (t: TestContext): Repo {
       git('add', name);
       git('commit', '-m', message);
     },
-    run: (...args) => {
-      const { status, stderr, stdout } = spawnSync(process.execPath, [cli, ...args], {
-        cwd,
-        encoding: 'utf-8',
-      });
+    run: (...args) => node(cli, ...args),
+    call: (name, options = {}) => node('--input-type=module', '-e', `
+      import { ${name} } from ${JSON.stringify(index)};
 
-      return { status, stderr, stdout };
-    },
+      console.log(JSON.stringify(await ${name}(${JSON.stringify(options)})));
+    `),
   };
 
   t.after(() => { fs.rmSync(root, { recursive: true, force: true, maxRetries: 5 }); });

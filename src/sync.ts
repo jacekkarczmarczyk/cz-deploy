@@ -1,6 +1,16 @@
+import { assertTag, hasTag } from './history.ts';
 import type { Settings } from './settings.ts';
+import { currentTag } from './packageJson.ts';
+import getSettings from './settings.ts';
 import git from './git.ts';
 import log from './log.ts';
+
+export interface SyncOptions {
+  /** fetch before and push after synchronizing */
+  push?: boolean;
+  /** existing tags to push with the branches instead of the tag of the version from package.json */
+  tags?: string[];
+}
 
 export async function assertDevelopmentBranch ({ developmentBranch }: Settings): Promise<void> {
   const branch = await git('branch', '--show-current');
@@ -45,18 +55,32 @@ export async function mergeProduction (settings: Settings, fetch = false): Promi
   }
 }
 
+async function getDefaultTags (): Promise<string[]> {
+  const tag = currentTag();
+
+  return await hasTag(tag) ? [tag] : [];
+}
+
 /**
  * Moves the production branch to the development branch without checking it out,
  * so a failure at any point leaves the repository on the development branch and the command can be repeated.
  */
-export default async function syncBranches (settings: Settings, push = false, tag?: string): Promise<void> {
+export default async function syncBranches ({ push = false, tags }: SyncOptions = {}, settings = getSettings()): Promise<void> {
   const { developmentBranch, productionBranch } = settings;
+
+  if (tags?.length && !push) {
+    throw new Error('Tags are only used when pushing, add the "push" option');
+  }
+
+  for (const tag of tags ?? []) await assertTag(tag);
+
+  const pushedTags = tags ?? await getDefaultTags();
 
   await mergeProduction(settings, push);
   await git('branch', '--force', productionBranch, developmentBranch);
 
   if (push) {
-    await git('push', '--atomic', 'origin', developmentBranch, productionBranch, ...tag === undefined ? [] : [`refs/tags/${tag}`]);
+    await git('push', '--atomic', 'origin', developmentBranch, productionBranch, ...pushedTags.map(tag => `refs/tags/${tag}`));
   }
 
   log(`Synced${push ? ' and pushed' : ''} ${developmentBranch} (development) and ${productionBranch} (production) branches`);

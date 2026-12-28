@@ -2,11 +2,17 @@ import { spawnSync } from 'node:child_process';
 import type { Settings } from './settings.ts';
 import { assertNoTag } from './history.ts';
 import { commit } from './commit.ts';
+import getSettings from './settings.ts';
 import git from './git.ts';
 import log, { logPlan } from './log.ts';
 import { planRelease } from './plan.ts';
 import { readPackageJson, writePackageJson } from './packageJson.ts';
 import syncBranches, { assertDevelopmentBranch, mergeProduction } from './sync.ts';
+
+export interface PrepareOptions {
+  /** fetch the remote branches first, use it when the release is going to be pushed */
+  fetch?: boolean;
+}
 
 export interface ReleaseOptions {
   dryRun: boolean;
@@ -31,10 +37,20 @@ async function assertCleanRepository (): Promise<void> {
   }
 }
 
+/**
+ * Checks that the development branch is checked out and there are no uncommitted changes (including untracked files)
+ * and merges the production branch, so that hotfixes are tested and released too.
+ */
+export async function prepareRelease ({ fetch = false }: PrepareOptions = {}, settings = getSettings()): Promise<void> {
+  await assertDevelopmentBranch(settings);
+  await assertCleanRepository();
+  await mergeProduction(settings, fetch);
+}
+
 /** Synchronizes branches after the release commit has been created. */
 export async function finishRelease (settings: Settings, push: boolean, tag: string): Promise<void> {
   try {
-    await syncBranches(settings, push, tag);
+    await syncBranches({ push, tags: push ? [tag] : [] }, settings);
   } catch (error) {
     const { message } = error as Error;
 
@@ -43,11 +59,10 @@ export async function finishRelease (settings: Settings, push: boolean, tag: str
 }
 
 export default async function release (settings: Settings, { dryRun, push }: ReleaseOptions): Promise<void> {
-  await assertDevelopmentBranch(settings);
-
-  if (!dryRun) {
-    await assertCleanRepository();
-    await mergeProduction(settings, push);
+  if (dryRun) {
+    await assertDevelopmentBranch(settings);
+  } else {
+    await prepareRelease({ fetch: push }, settings);
   }
 
   const plan = await planRelease();
